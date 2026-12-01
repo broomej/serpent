@@ -11,20 +11,21 @@ params <- snakemake@params
 input <- input[!(names(input) == "tbi")]
 
 # The SeqArray functions expect some arguments with dots in their names, but
-# that's an illegal character for Snakemake named inputs/outputs.
-# Substitute underscores with dots.
-names(input) <- gsub("_", ".", names(input))
-names(output) <- gsub("_", ".", names(output))
+# that's an illegal character for Snakemake named inputs. Map only the file
+# arguments passed to those functions.
+input_arg_names <- c(
+    vcf_fn = "vcf.fn",
+    bcf_fn = "bcf.fn",
+    bed_fn = "bed.fn",
+    bim_fn = "bim.fn",
+    fam_fn = "fam.fn"
+)
+mapped <- names(input) %in% names(input_arg_names)
+names(input)[mapped] <- input_arg_names[names(input)[mapped]]
 
 # Snakemake duplicates elements in input, one set with names, one without.
 # Remove unnamed elements
 input <- input[names(input) != ""]
-
-arguments <- input
-arguments[[length(arguments) + 1]] <- output[[1]]
-arguments$parallel <- snakemake@threads
-
-arguments <- c(arguments, params$seq2GDS_args)
 
 vcf_in <- any("vcf.fn" %in% names(input))
 bcf_in <- any("bcf.fn" %in% names(input))
@@ -37,11 +38,28 @@ if ((vcf_in + any(bed_in, bim_in, fam_in) + bcf_in) > 1) {
 }
 
 if (vcf_in) {
-    do.call(SeqArray::seqVCF2GDS, arguments)
+    arguments <- params$seqVCF2GDS_args
 } else if (bcf_in) {
-    do.call(SeqArray::seqBCF2GDS, arguments)
+    arguments <- params$seqBCF2GDS_args
 } else if (all(c(bed_in, bim_in, fam_in))) {
-    do.call(SeqArray::seqBED2GDS, arguments)
+    arguments <- params$seqBED2GDS_args
 } else {
     stop("Input files must be either VCF, BCF, or PLINK bfiles.")
+}
+
+for (name in names(input)) {
+    arguments[[name]] <- input[[name]]
+}
+
+if (vcf_in) {
+    arguments$out.fn <- output[[1]]
+    arguments$parallel <- snakemake@threads
+    do.call(SeqArray::seqVCF2GDS, arguments)
+} else if (bcf_in) {
+    arguments$out.fn <- output[[1]]
+    do.call(SeqArray::seqBCF2GDS, arguments)
+} else if (all(c(bed_in, bim_in, fam_in))) {
+    arguments$out.gdsfn <- output[[1]]
+    arguments$parallel <- snakemake@threads
+    do.call(SeqArray::seqBED2GDS, arguments)
 }

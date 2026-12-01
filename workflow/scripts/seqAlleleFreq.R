@@ -15,12 +15,9 @@ if ("sample_id" %in% names(input)) {
     seqSetFilter(gds, sample.id = readRDS(input$sample_id))
 }
 
-arguments <- list(
-    gdsfile = gds,
-    parallel = as.numeric(snakemake@threads)
-)
-
-arguments <- c(arguments, params$seqAlleleFreq_args)
+arguments <- params$seqAlleleFreq_args
+arguments$gdsfile <- gds
+arguments$parallel <- as.numeric(snakemake@threads)
 
 maf <- tibble::tibble(
     id = as.character(seqGetData(gds, "variant.id")),
