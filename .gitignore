@@ -11,3 +11,7 @@ data/quality-control.html
 *svg
 *png
 *pdf
+.tests/unit/__pycache__/
+.tests/integration/results
+.tests/integration/figures
+.tests/integration/logs
