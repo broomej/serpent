@@ -16,12 +16,11 @@ id_name <- params$id_name
 pairs_prfx <- params$pairs_prfx
 
 gds <- SeqArray::seqOpen(input$gds_fn)
-arguments <- list(
-    gdsobj = gds,
-    divobj = readRDS(input$divobj),
-    kinobj = readRDS(input$kinobj),
-    num.cores = as.integer(snakemake@threads)
-)
+arguments <- params$pcair_args
+arguments$gdsobj <- gds
+arguments$divobj <- readRDS(input$divobj)
+arguments$kinobj <- readRDS(input$kinobj)
+arguments$num.cores <- as.integer(snakemake@threads)
 
 if (!is.null(input$unrel_set)) {
     arguments$unrel.set <- readRDS(input$unrel_set)
@@ -32,8 +31,6 @@ if (!is.null(input$sample_include)) {
 if (!is.null(input$snp_include)) {
     arguments$snp.include <- readRDS(input$snp_include)
 }
-
-arguments <- c(arguments, params$pcair_args)
 
 pca <- do.call(GENESIS::pcair, arguments)
 

@@ -8,9 +8,8 @@ params <- snakemake@params
 
 library(SeqArray)
 gds <- seqOpen(input$gds_fn)
-arguments <- list(
-    gdsobj = gds
-)
+arguments <- params$snpgdsLDpruning_args
+arguments$gdsobj <- gds
 if ("sample_id" %in% names(input)) {
     arguments[["sample.id"]] <- readRDS(input$sample_id)
 }
@@ -22,11 +21,7 @@ if ("seed" %in% names(params)) {
     set.seed(params[["seed"]])
 }
 
-if (!is.null(snakemake@threads)) {
-    arguments[["num.thread"]] <- snakemake@threads
-}
-
-arguments <- c(arguments, params$snpgdsLDpruning_args)
+arguments[["num.thread"]] <- snakemake@threads
 
 pruned <- do.call(SNPRelate::snpgdsLDpruning, arguments) |>
     unlist()

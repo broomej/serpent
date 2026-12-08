@@ -23,18 +23,15 @@ seqData <- SeqVarData(gds)
 iterator <- SeqVarBlockIterator(seqData, verbose = params$verbose,
                                 variantBlock = vb)
 
-arguments <- list(
-    gdsobj = iterator,
-    pcs = pca$vectors[, 1:n_pcs],
-    training.set = pca$unrels,
-    verbose = params$verbose
-)
+arguments <- params$pcrelate_args
+arguments$gdsobj <- iterator
+arguments$pcs <- pca$vectors[, 1:n_pcs]
+arguments$training.set <- pca$unrels
+arguments$verbose <- params$verbose
 
 if (!is.null(input$sample_include)) {
     arguments$sample.include <- readRDS(input$sample_include)
 }
-
-arguments <- c(arguments, params$pcrelate_args)
 
 pcr <- do.call(pcrelate, arguments)
 saveRDS(pcr, output$pcr)

@@ -14,13 +14,10 @@ if ("variant_id" %in% names(input)) {
 if ("sample_id" %in% names(input)) {
     seqSetFilter(gds, sample.id = readRDS(input$sample_id))
 }
-arguments <- list(
-    gdsobj = gds,
-    parallel = as.numeric(snakemake@threads),
-    use.names = TRUE
-)
-
-arguments <- c(arguments, params$heterozygosity_args)
+arguments <- params$heterozygosity_args
+arguments$gdsobj <- gds
+arguments$parallel <- as.numeric(snakemake@threads)
+arguments$use.names <- TRUE
 htz <- do.call(heterozygosity, arguments)
 out <- tibble::tibble(
     id = as.character(names(htz)),

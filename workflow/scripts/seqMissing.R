@@ -15,11 +15,9 @@ if ("sample_id" %in% names(input)) {
     seqSetFilter(gds, sample.id = readRDS(input$sample_id))
 }
 
-arguments <- list(
-    gdsfile = gds,
-    parallel = as.integer(snakemake@threads)
-)
-arguments <- c(arguments, params$seqMissing_args)
+arguments <- params$seqMissing_args
+arguments$gdsfile <- gds
+arguments$parallel <- as.integer(snakemake@threads)
 
 
 idtype <- "variant.id"

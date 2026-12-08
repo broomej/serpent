@@ -5,7 +5,6 @@ sink(logcon, type = "message")
 input <- snakemake@input
 output <- snakemake@output
 params <- snakemake@params
-parallel <- params$parallel
 
 library(SeqVarTools)
 library(dplyr)
@@ -35,10 +34,15 @@ if ("seed" %in% names(params)) {
     set.seed(params[["seed"]])
 }
 
-hwe_pmt <- hwe(gds, permute = TRUE, parallel = parallel) %>%
-    arrange(p)
+arguments <- params$hwe_args
+arguments$gdsobj <- gds
+arguments$parallel <- as.numeric(snakemake@threads)
 
-hwe <- hwe(gds, permute = FALSE, parallel = parallel) %>%
+arguments$permute <- TRUE
+hwe_pmt <- do.call(hwe, arguments) %>% arrange(p)
+
+arguments$permute <- FALSE
+hwe <- do.call(hwe, arguments) %>%
     arrange(p) %>%
     mutate(id = as.character(variant.id))
 hwe$p_perm <- hwe_pmt$p

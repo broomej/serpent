@@ -73,10 +73,6 @@ rule heterozygosity:
     script: "scripts/heterozygosity.R"
 
 rule hwe:
-    params:
-        seed=51,
-        isSNV=True,
-        biallelic=True,
     script: "scripts/hwe.R"
 
 rule get_var_data:
@@ -89,39 +85,19 @@ rule parse_sexcheck:
     script: "scripts/parse_sexcheck.R"
 
 rule snpgdsLDpruning:
-    params:
-        seed=51,
     script: "scripts/ld_prune.R"
 
 rule snpgdsIBDKING:
     script: "scripts/king.R"
 
 rule king_detect_dups_mz:
-    params:
-        threshold=(0.5 * 0.25) ** 0.5 # Geometric mean of dup/MZ and 1st degree thresholds
     script: "scripts/king_detect_dups_mz.R"
 
 rule pcair:
     script: "scripts/pcair.R"
 
 rule pcrelate:
-    params:
-        verbose=True,
     script: "scripts/pcrelate.R"
 
 rule plot_assoc:
-    params:
-        sparse_thresh=0.1,
-        hline=[5, 8],
-        nclr=7,
-        palette="Set2",
-        mwidth=16,
-        mheight=9,
-        munit="in",
-        qwidth=8,
-        qheight=8,
-        qunit="in",
-        mxpad=10**7.5,
-        mtitle="",
-
     script: "scripts/plot_assoc.R"

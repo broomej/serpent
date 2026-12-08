@@ -15,12 +15,9 @@ if ("seed" %in% names(params)) {
     set.seed(params[["seed"]])
 }
 
-arguments <- list(
-    gdsobj = gds,
-    num.thread = as.numeric(snakemake@threads)
-)
-
-arguments <- c(arguments, params$snpgdsIBDKING_args)
+arguments <- params$snpgdsIBDKING_args
+arguments$gdsobj <- gds
+arguments$num.thread <- as.numeric(snakemake@threads)
 
 if ("snp_id" %in% names(input)) {
     arguments[["snp.id"]] <- readRDS(input$snp_id)
