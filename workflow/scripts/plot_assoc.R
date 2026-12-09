@@ -62,10 +62,11 @@ assoc <- filter(assoc, !is.na(p)) %>%
     mutate(x = pos, y = -1 * log10(p), clr = as.character(chr %% params$nclr))
 n_test <- nrow(assoc)
 
-for (i in 1:(max(assoc$chr) - 1)) {
-    j <- i + 1
-    start_pos <- filter(assoc, chr == i)$x %>% max()
-    assoc$x[assoc$chr == j] <- assoc$pos[assoc$chr == j] + start_pos + params$mxpad 
+offset <- 0
+for (chromosome in sort(unique(assoc$chr))) {
+    rows <- assoc$chr == chromosome
+    assoc$x[rows] <- assoc$pos[rows] + offset
+    offset <- max(assoc$x[rows]) + params$mxpad
 }
 
 assoc_tmp <- filter(assoc, p <= params$sparse_thresh)
@@ -89,22 +90,18 @@ gman <- ggplot(assoc_plot, aes(x = x, y = y, color = clr)) +
     ggtitle(params$mtitle, sprintf("n tests: %.2g", n_test))
 
 if (!is.null(params$annot_region)) {
-    annot_region <- as.data.frame(params$annot_region)
-    annot_region$x <- annot_region$y <- NA
-    for (i in 1:nrow(annot_region)) {
-        region <- annot_region[i, ]
-        lead_snp <- filter(assoc, chr == region$chr,
-                           between(pos, region$start, region$end)) %>%
-            slice_min(p, n = 1) %>%
-            slice_head(n = 1)
-        annot_region$x[i] <- lead_snp$x
-        annot_region$y[i] <- lead_snp$y
+    regions <- bind_rows(params$annot_region)
+    lead_snps <- lapply(seq_len(nrow(regions)), function(i) {
+        region <- regions[i, ]
+        filter(assoc, chr == region$chr, between(pos, region$start, region$end)) %>%
+            slice_min(p, n = 1, with_ties = FALSE) %>%
+            mutate(lab = region$lab)
+    }) %>% bind_rows()
+    if (nrow(lead_snps)) {
+        gman <- gman +
+            geom_point(data = lead_snps, color = "black", size = 1) +
+            geom_text(data = lead_snps, aes(label = lab), color = "black", nudge_y = -0.07)
     }
-    gman <- gman +
-        geom_point(data = annot_region, color = "black", size = 1) +
-        geom_text(data = annot_region, aes(label = lab), color = "black",
-                  nudge_y = -0.07)
-    # TO-DO: add legend describing annotations
 }
 
 for (i in params$hline) {
@@ -127,4 +124,4 @@ gqq <- ggplot(qq, aes(x = exp, y = obs)) +
     geom_abline(slope = 1, intercept = 0) +
     labs(title = "Q-Q",
          subtitle = bquote(lambda[50] == .(sprintf("%.3f", lambda))))
-ggsave(output$qq, gqq, width = 10, heigh = 10, units = "in")
+ggsave(output$qq, gqq, width = params$qwidth, height = params$qheight, units = params$qunit)
