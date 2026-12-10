@@ -19,7 +19,7 @@ if ((seqGetData(gds, "sample.id") %>% length()) == 0) {
 }
 
 if (params$isSNV) {
-    seqSetFilter(gds, variant.sel = isSNV(gds, TRUE))
+    seqSetFilter(gds, variant.sel = isSNV(gds, params$biallelic))
 } else if (params$biallelic) {
     warning("isSNV is FALSE but biallelic is TRUE and will be ignored")
 }
