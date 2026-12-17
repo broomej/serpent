@@ -1,5 +1,7 @@
 # Serpent: A Snakemake implementation of GENetic EStimation and Inference in Structured samples (GENESIS)
 
+![A cartoon image of a green snake wrapped around a red apple with the package name "serpent". Image credit for snake/apple illustraion: Jesus Chavarria via Flaticon](serpent.png)
+
 ## Usage
 
 Import this as a Snakemake module inside of your Snakefile or rule file e.g.:
@@ -72,3 +74,7 @@ citations.
 TOPMed Study — Taliun, D. et al. (2019) Sequencing of 53,831 diverse genomes from the NHLBI TOPMed Program. Biorxiv, doi:10.1101/563866
 Imputation Server — Das, S., Forer, L., Schönherr, S., Sidore, C., Locke, A. E., Kwong, A., Vrieze, S. I., Chew, E. Y., Levy, S., McGue, M., Schlessinger, D., Stambolian, D., Loh, P.-R., Iacono, W. G., Swaroop, A., Scott, L. J., Cucca, F., Kronenberg, F., Boehnke, M., … Fuchsberger, C. (2016). Next-generation genotype imputation service and methods. Nature Genetics, 48(10), 1284–1287.
 Minimac Imputation — Fuchsberger, C., Abecasis, G. R., & Hinds, D. A. (2014). minimac2: faster genotype imputation. Bioinformatics, 31(5), 782–784.
+
+## Acknowledgements
+
+Image credit for snake/apple illustraion: Jesus Chavarria via [Flaticon](https://www.flaticon.com/free-icon/apple_13947747)
