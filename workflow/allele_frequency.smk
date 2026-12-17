@@ -3,6 +3,8 @@ TEMP_DIR = f"{AF['outdir']}/temp/af"
 COUNT_PREFIX = f"{TEMP_DIR}/counts"
 
 rule prepare_af:
+    resources:
+        **AF.get("resources", {}).get("prepare_af", {})
     container: AF["r_image"]
     input:
         fam=AF["fam"],
@@ -19,6 +21,8 @@ rule prepare_af:
     script: "scripts/prepare_af.R"
 
 rule count_af:
+    resources:
+        **AF.get("resources", {}).get("count_af", {})
     container: AF["plink_image"]
     input:
         bed=AF["bed"],
@@ -37,6 +41,8 @@ rule count_af:
         """
 
 rule align_af:
+    resources:
+        **AF.get("resources", {}).get("align_af", {})
     container: AF["r_image"]
     input:
         assoc=AF["assoc"],
